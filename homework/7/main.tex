@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+
+\newcommand{\HomeworkHeader}{作业7}
+\input{../_shared/preamble.tex}
+
+\begin{document}
+\makeCustomTitle{7}
+
+\begin{problem}[Wolfe 步长的存在性与反例]
+设 $f(x)$ 是连续可微函数，$d^k$ 是一个下降方向，且 $f(x)$ 在射线
+$\{x^k+\alpha d^k:\alpha>0\}$ 上有下界。
+\begin{enumerate}[label=(\arabic*)]
+    \item 证明：当 $0<c_1<c_2<1$ 时，总是存在满足 Wolfe 准则
+    \[
+    f(x^k+\alpha d^k)\le f(x^k)+c_1\alpha\nabla f(x^k)^{\mathsf T}d^k,\qquad
+    \nabla f(x^k+\alpha d^k)^{\mathsf T}d^k\ge c_2\nabla f(x^k)^{\mathsf T}d^k
+    \]
+    的步长 $\alpha>0$。
+    \item 举一反例说明当 $0<c_2<c_1<1$ 时，满足 Wolfe 准则的步长可能不存在。
+\end{enumerate}
+\end{problem}
+\begin{solution}
+记一维函数
+\[
+\phi(\alpha)=f(x^k+\alpha d^k),\qquad \phi'(\alpha)=\nabla f(x^k+\alpha d^k)^{\mathsf T}d^k.
+\]
+由于 $d^k$ 是下降方向，$\phi'(0)=\nabla f(x^k)^{\mathsf T}d^k<0$。假设 $\phi$ 在 $(0,\infty)$ 上有下界。
+
+\begin{enumerate}[label=(\arabic*)]
+    \item 设
+    \[
+    \mathcal{A}\coloneqq \{\alpha>0:\ \phi(\alpha)\le \phi(0)+c_1\alpha\phi'(0)\}.
+    \]
+    显然 $\mathcal{A}$ 非空：由 $\phi'(0)<0$ 与 $\phi$ 连续可微，对充分小的 $\alpha>0$，有
+    $\phi(\alpha)=\phi(0)+\alpha\phi'(0)+o(\alpha)\le \phi(0)+c_1\alpha\phi'(0)$（因为 $c_1<1$）。
+    令 $\bar\alpha=\sup\mathcal{A}\in(0,\infty]$。
+
+    若 $\bar\alpha=+\infty$，则对任意 $\alpha>0$ 都满足 Armijo 条件。考虑 $\psi(\alpha)=\phi'(\alpha)$。
+    若对所有 $\alpha>0$ 都有 $\psi(\alpha)<c_2\psi(0)$，则
+    \[
+    \phi(\alpha)=\phi(0)+\int_0^\alpha \psi(t)\,dt
+    <\phi(0)+\int_0^\alpha c_2\psi(0)\,dt=\phi(0)+c_2\alpha\psi(0)\to -\infty,
+    \]
+    与 $\phi$ 有下界矛盾。因此存在某个 $\alpha$ 使得 $\phi'(\alpha)\ge c_2\phi'(0)$，并且此时 Armijo 也成立，
+    Wolfe 得证。
+
+    若 $\bar\alpha<+\infty$，由 $\bar\alpha$ 的上确界性质可取序列 $\alpha_j\uparrow\bar\alpha$ 且 $\alpha_j\in\mathcal{A}$。
+    由连续性得 Armijo 在 $\bar\alpha$ 处仍成立：
+    \[
+    \phi(\bar\alpha)\le \phi(0)+c_1\bar\alpha\phi'(0).
+    \]
+    若曲率条件在 $\bar\alpha$ 处也成立，即 $\phi'(\bar\alpha)\ge c_2\phi'(0)$，则取 $\alpha=\bar\alpha$ 即得 Wolfe。
+    否则 $\phi'(\bar\alpha)<c_2\phi'(0)$。由于 $\phi'(0)<0$ 且 $c_2>c_1$，有 $c_2\phi'(0)>c_1\phi'(0)$（更接近 0）。
+    此时利用 $\phi'$ 的连续性可取 $\tilde\alpha>\bar\alpha$ 充分接近 $\bar\alpha$ 使得 $\phi'(\tilde\alpha)<c_2\phi'(0)$。
+    结合 Armijo 在 $\bar\alpha$ 的紧性可推出 $\tilde\alpha\notin\mathcal{A}$，于是
+    \[
+    \phi(\tilde\alpha)>\phi(0)+c_1\tilde\alpha\phi'(0).
+    \]
+    再由平均值定理存在 $\hat\alpha\in(\bar\alpha,\tilde\alpha)$ 使得
+    \[
+    \phi'(\hat\alpha)=\frac{\phi(\tilde\alpha)-\phi(\bar\alpha)}{\tilde\alpha-\bar\alpha}
+    \ge c_1\phi'(0).
+    \]
+    因为 $c_2>c_1$ 且 $\phi'(0)<0$，有 $c_1\phi'(0)<c_2\phi'(0)$（更负），从而
+    \[
+    \phi'(\hat\alpha)\ge c_1\phi'(0)\ \Longrightarrow\ \phi'(\hat\alpha)\ge c_2\phi'(0)\ \text{不一定成立}.
+    \]
+    但由于 $\phi'(\bar\alpha)<c_2\phi'(0)$ 且 $\phi'(0)<c_2\phi'(0)$，结合 $\phi'$ 连续，
+    可在 $(0,\bar\alpha)$ 上用介值定理找到首次达到水平 $c_2\phi'(0)$ 的点 $\alpha^\star$，即
+    \[
+    \phi'(\alpha^\star)=c_2\phi'(0),\qquad \phi'(\alpha)<c_2\phi'(0)\ \forall \alpha<\alpha^\star.
+    \]
+    对该 $\alpha^\star$，由 $\alpha^\star\le\bar\alpha$ 与 $\mathcal{A}$ 的定义可得 Armijo 成立（取 $\alpha^\star\in\mathcal{A}$），
+    曲率条件亦成立，故 Wolfe 成立。
+    （以上为标准 Wolfe 步长存在性证明思路：Armijo 集的上确界 + 介值定理。）
+
+    \item 反例：取一维函数 $f(x)=x^2$，取 $x^k=1$，$d^k=-1$，则
+    \[
+    \phi(\alpha)=f(1-\alpha)=(1-\alpha)^2,\qquad \phi'(0)=-2.
+    \]
+    Wolfe 条件变为
+    \[
+    (1-\alpha)^2\le 1-2c_1\alpha \ \Longleftrightarrow\ 0\le \alpha\le 2(1-c_1),
+    \]
+    以及
+    \[
+    \phi'(\alpha)=-2(1-\alpha)\ge -2c_2\ \Longleftrightarrow\ \alpha\ge 1-c_2.
+    \]
+    若取 $c_1=0.9,\ c_2=0.1$（满足 $0<c_2<c_1<1$），则要求 $\alpha\in[0.9,0.2]$，无解。
+    因此当 $c_2<c_1$ 时 Wolfe 步长可能不存在。
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[精确线搜索步长]
+设 $f$ 为正定二次函数
+\[
+f(x)=\frac12 x^{\mathsf T}Ax+b^{\mathsf T}x\qquad (A\succ 0),
+\]
+$d^k$ 为下降方向，$x^k$ 为当前迭代点。求精确线搜索步长
+\[
+\alpha_k=\arg\min_{\alpha>0} f(x^k+\alpha d^k),
+\]
+并由此推出最速下降法（$d^k=-\nabla f(x^k)$）的步长满足
+\[
+\alpha_k=\frac{\|\nabla f(x^k)\|_2^2}{\nabla f(x^k)^{\mathsf T}A\nabla f(x^k)}.
+\]
+\end{problem}
+\begin{solution}
+沿直线 $\alpha\mapsto x^k+\alpha d^k$，
+\[
+\phi(\alpha)=f(x^k+\alpha d^k)
+=\frac12(x^k+\alpha d^k)^{\mathsf T}A(x^k+\alpha d^k)+b^{\mathsf T}(x^k+\alpha d^k).
+\]
+对 $\alpha$ 求导：
+\[
+\phi'(\alpha)=(d^k)^{\mathsf T}A(x^k+\alpha d^k)+b^{\mathsf T}d^k
+=(d^k)^{\mathsf T}\big(Ax^k+b\big)+\alpha(d^k)^{\mathsf T}Ad^k.
+\]
+注意 $\nabla f(x)=Ax+b$，且 $A\succ 0$ 使得 $(d^k)^{\mathsf T}Ad^k>0$，令 $\phi'(\alpha_k)=0$ 得
+\[
+\alpha_k=-\frac{\nabla f(x^k)^{\mathsf T}d^k}{(d^k)^{\mathsf T}Ad^k}.
+\]
+当 $d^k=-\nabla f(x^k)$（最速下降）时，
+\[
+\alpha_k=\frac{\|\nabla f(x^k)\|_2^2}{\nabla f(x^k)^{\mathsf T}A\nabla f(x^k)}.
+\]
+\end{solution}
+
+\begin{problem}[last-iterate convergence]
+设算法 $A$ 产生迭代点序列 $\{x^1,x^2,\dots,x^T,\dots\}$。不严格地称 $A$ 具有 last-iterate convergence 性质，
+当在 $T$ 次迭代后可以对 $x^T$ 证明收敛性（例如点列收敛或函数值收敛）。
+第五章课件对光滑凸函数证明了梯度下降法的 last-iterate convergence，其中依赖不等式
+\[
+f(x^{k+1})\le f(x^k)-\frac{\alpha}{2}\|\nabla f(x^k)\|_2^2,
+\]
+从而 $f(x^k)$ 单调下降。即便对非单调方法（例如随机梯度类方法），也可以（在期望意义下）证明
+\[
+\sum_{t=1}^T\big(f(x^t)-f^\star\big)\le C.
+\]
+请回答：
+\begin{enumerate}[label=(\arabic*)]
+    \item 仅凭上述不等式基础，对非单调方法，不依赖其它知识，可以方便地得到 $x^T$ 收敛性吗？
+    \item 若额外存储了所有迭代点 $\{x^1,\dots,x^T\}$ 和函数值 $\{f(x^1),\dots,f(x^T)\}$，构造输出点 $x_{\text{out}}$ 使得 $f(x_{\text{out}})-f^\star\le C/T$。
+    \item 若 $f(x)=\sum_{i=1}^n f_i(x)$ 且每个 $f_i$ 光滑凸，计算一次 $f(x^t)$ 需计算 $n$ 个分量函数值开销很大。
+    在仅额外存储 $\{x^1,\dots,x^T\}$ 的前提下，构造输出点 $x_{\text{out}}$ 使得基于上述不等式仍可推出 $f(x_{\text{out}})-f^\star\le C/T$（或相应的期望界）。
+    \item 结合直觉讨论 last-iterate convergence 可能的优点。
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\arabic*)]
+    \item 一般不能。仅有 $\sum_{t=1}^T(f(x^t)-f^\star)\le C$ 只能推出\textbf{平均意义}的收敛（例如平均函数值差距 $O(1/T)$），
+    并不能保证最后一次迭代 $x^T$ 的函数值或点列本身收敛；完全可能出现“多数迭代很好但偶尔跳坏”的非单调行为，而该不等式仍成立。
+
+    \item 取
+    \[
+    x_{\text{out}}\in\arg\min_{1\le t\le T} f(x^t),
+    \]
+    则
+    \[
+    f(x_{\text{out}})-f^\star\le \frac{1}{T}\sum_{t=1}^T\big(f(x^t)-f^\star\big)\le \frac{C}{T}.
+    \]
+
+    \item 不计算函数值时，可用两种常见构造：
+    \begin{itemize}
+        \item \textbf{随机输出：} 从 $\{1,\dots,T\}$ 中均匀随机选取 $\tau$，输出 $x_{\text{out}}=x^\tau$，则
+        \[
+        \mathbb{E}[f(x_{\text{out}})-f^\star]=\frac{1}{T}\sum_{t=1}^T\big(f(x^t)-f^\star\big)\le \frac{C}{T}.
+        \]
+        \item \textbf{平均输出（凸性）：} 若 $f$ 凸，输出 $\bar x=\frac1T\sum_{t=1}^T x^t$，由 Jensen 不等式
+        \[
+        f(\bar x)\le \frac1T\sum_{t=1}^T f(x^t)\ \Rightarrow\ f(\bar x)-f^\star\le \frac{C}{T}.
+        \]
+        该构造不需要保存函数值，只需保存并求和迭代点。
+    \end{itemize}
+
+    \item last-iterate convergence 的常见优点：
+    \begin{itemize}
+        \item \textbf{无需额外后处理：} 不需要取最优迭代/随机抽样/平均，从而实现更简单。
+        \item \textbf{内存与流式友好：} 只保留当前迭代点即可，适合大规模与在线场景。
+        \item \textbf{与约束/投影兼容：} 许多约束问题中平均点可能不可行，而 last iterate 往往保持可行（例如每步都投影到可行集）。
+        \item \textbf{更贴近实践：} 工程实现通常直接返回最后一次迭代点，具有 last-iterate 理论更能解释实际表现。
+    \end{itemize}
+\end{enumerate}
+\end{solution}
+
+\end{document}

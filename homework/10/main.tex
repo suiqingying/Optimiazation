@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+
+\newcommand{\HomeworkHeader}{作业10}
+\input{../_shared/preamble.tex}
+
+\begin{document}
+\makeCustomTitle{10}
+
+\begin{problem}[投影算子]
+根据不同的集合 $C$，求解投影算子 $P_C$：
+\begin{enumerate}[label=(\arabic*)]
+    \item $C=\{x:\ a^{\mathsf T}x=b\}$，其中 $a\neq 0$；
+    \item $C=\{x:\ a^{\mathsf T}x\le b\}$，其中 $a\neq 0$；
+    \item $C=\{x:\ Ax=b\}$，其中 $A$ 行满秩；
+    \item $C=\{x:\ \|x\|_1\le 1\}$；
+    \item $C=\{x:\ \|x\|_2\le 1\}$。
+\end{enumerate}
+\end{problem}
+\begin{solution}
+对任意给定点 $v$，投影定义为 $P_C(v)=\arg\min_{x\in C}\|x-v\|_2$。
+\begin{enumerate}[label=(\arabic*)]
+    \item 超平面：拉格朗日法得
+    \[
+    P_C(v)=v-\frac{a^{\mathsf T}v-b}{\|a\|_2^2}\,a.
+    \]
+    \item 半空间：若 $a^{\mathsf T}v\le b$，则 $P_C(v)=v$；否则投影到边界超平面：
+    \[
+    P_C(v)=v-\frac{a^{\mathsf T}v-b}{\|a\|_2^2}\,a.
+    \]
+    \item 仿射子空间：最小化 $\|x-v\|_2^2$ s.t. $Ax=b$，KKT 给出
+    \[
+    P_C(v)=v-A^{\mathsf T}(AA^{\mathsf T})^{-1}(Av-b).
+    \]
+    \item $\ell_1$ 球：若 $\|v\|_1\le 1$，则 $P_C(v)=v$。否则存在唯一阈值 $\lambda>0$ 使得
+    \[
+    x^\star_i=\mathrm{sign}(v_i)\max\{|v_i|-\lambda,0\},\qquad \sum_i |x^\star_i|=1.
+    \]
+    （$\lambda$ 可通过对 $|v_i|$ 排序后用阈值公式求得。）
+    \item $\ell_2$ 球：若 $\|v\|_2\le 1$，则 $P_C(v)=v$；否则
+    \[
+    P_C(v)=\frac{v}{\|v\|_2}.
+    \]
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[LASSO 的增广拉格朗日函数法]
+对于 LASSO 问题
+\[
+\min_{x\in\mathbb{R}^d}\ \frac12\|Ax-b\|_2^2+\mu\|x\|_1,
+\]
+写出该问题及其对偶问题的增广拉格朗日函数法。
+\end{problem}
+\begin{solution}
+\textbf{原问题（primal）：} 引入 $z=Ax-b$，得到等价约束形式
+\[
+\min_{x,z}\ \frac12\|z\|_2^2+\mu\|x\|_1,\qquad \text{s.t. } z=Ax-b.
+\]
+增广拉格朗日函数（乘子 $y$，参数 $\rho>0$）为
+\[
+\mathcal{L}_\rho(x,z;y)=\frac12\|z\|_2^2+\mu\|x\|_1+y^{\mathsf T}(Ax-b-z)+\frac{\rho}{2}\|Ax-b-z\|_2^2.
+\]
+方法（MM/ALM）迭代：
+\[
+(x^{k+1},z^{k+1})=\arg\min_{x,z}\ \mathcal{L}_\rho(x,z;y^k),\qquad
+y^{k+1}=y^k+\rho(Ax^{k+1}-b-z^{k+1}).
+\]
+其中对固定 $x$，$z$ 子问题有闭式解
+\[
+z^{k+1}=\frac{\rho(Ax^{k+1}-b)+y^k}{1+\rho}.
+\]
+
+\textbf{对偶问题（dual）：} 消去 $x,z$ 可得对偶
+\[
+\max_{y}\ -\frac12\|y\|_2^2-b^{\mathsf T}y,\qquad \text{s.t. }\|A^{\mathsf T}y\|_\infty\le \mu.
+\]
+为写 ALM，引入 $s=A^{\mathsf T}y$，并把盒约束写成指示函数 $I_{\|s\|_\infty\le \mu}(s)$，得到
+\[
+\min_{y,s}\ \frac12\|y\|_2^2+b^{\mathsf T}y+I_{\|s\|_\infty\le \mu}(s),\qquad \text{s.t. } A^{\mathsf T}y-s=0.
+\]
+其增广拉格朗日函数（乘子 $x$）为
+\[
+\mathcal{L}_\rho(y,s;x)=\frac12\|y\|_2^2+b^{\mathsf T}y+I_{\|s\|_\infty\le \mu}(s)
++x^{\mathsf T}(A^{\mathsf T}y-s)+\frac{\rho}{2}\|A^{\mathsf T}y-s\|_2^2.
+\]
+迭代可写为
+\[
+(y^{k+1},s^{k+1})=\arg\min_{y,s}\ \mathcal{L}_\rho(y,s;x^k),\qquad
+x^{k+1}=x^k+\rho(A^{\mathsf T}y^{k+1}-s^{k+1}),
+\]
+其中 $s$ 更新是逐分量投影到 $[-\mu,\mu]$：
+\[
+s^{k+1}=\Pi_{[-\mu,\mu]^d}\big(A^{\mathsf T}y^{k+1}+x^k/\rho\big).
+\]
+\end{solution}
+
+\begin{problem}[邻近算子]
+对于一个凸函数 $h$，其邻近算子定义为
+\[
+\mathrm{prox}_h(x)=\arg\min_{u\in\mathrm{dom}(h)}\left\{h(u)+\frac12\|u-x\|_2^2\right\}.
+\]
+求下列函数的邻近算子：
+\[
+\text{(a) }h(x)=\|x\|_1;\qquad
+\text{(b) }h(x)=\|x\|_2;\qquad
+\text{(c) }h(x)=\frac12x^{\mathsf T}Ax+b^{\mathsf T}x+c\ (A\succ 0).
+\]
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+    \item 分离到各坐标：$\mathrm{prox}_{\|\cdot\|_1}(x)$ 为软阈值算子（阈值 $1$）：
+    \[
+    \big(\mathrm{prox}_{\|\cdot\|_1}(x)\big)_i=\mathrm{sign}(x_i)\max\{|x_i|-1,0\}.
+    \]
+    \item $\ell_2$ 范数的邻近算子为向量收缩：
+    \[
+    \mathrm{prox}_{\|\cdot\|_2}(x)=\left(1-\frac{1}{\|x\|_2}\right)_+x,
+    \qquad (t)_+=\max\{t,0\}.
+    \]
+    \item 令目标
+    \[
+    \frac12u^{\mathsf T}Au+b^{\mathsf T}u+c+\frac12\|u-x\|_2^2
+    =\frac12u^{\mathsf T}(A+I)u-(x-b)^{\mathsf T}u+\text{const},
+    \]
+    一阶条件给出 $(A+I)u=x-b$，故
+    \[
+    \mathrm{prox}_h(x)=(A+I)^{-1}(x-b).
+    \]
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[线性规划的增广拉格朗日函数法]
+考虑线性规划问题
+\[
+\min_{x\in\mathbb{R}^n}\ c^{\mathsf T}x,\quad \text{s.t. } Ax=b,\ x\ge 0.
+\]
+\begin{enumerate}[label=(\alph*)]
+    \item 写出该问题及其对偶问题的增广拉格朗日函数法；
+    \item 分析有限终止性。
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+    \item 原问题可写成
+    \[
+    \min_x\ c^{\mathsf T}x+I_{\mathbb{R}_+^n}(x)\quad \text{s.t. } Ax=b.
+    \]
+    其增广拉格朗日函数（乘子 $y$）为
+    \[
+    \mathcal{L}_\rho(x;y)=c^{\mathsf T}x+I_{\mathbb{R}_+^n}(x)+y^{\mathsf T}(Ax-b)+\frac{\rho}{2}\|Ax-b\|_2^2.
+    \]
+    方法迭代：
+    \[
+    x^{k+1}=\arg\min_{x\ge 0}\ \Big(c^{\mathsf T}x+\frac{\rho}{2}\|Ax-b+y^k/\rho\|_2^2\Big),\qquad
+    y^{k+1}=y^k+\rho(Ax^{k+1}-b).
+    \]
+
+    对偶问题为
+    \[
+    \max_y\ b^{\mathsf T}y,\quad \text{s.t. } A^{\mathsf T}y+s=c,\ s\ge 0.
+    \]
+    写成最小化并用指示函数：
+    \[
+    \min_{y,s}\ -b^{\mathsf T}y+I_{\mathbb{R}_+^n}(s)\quad \text{s.t. } A^{\mathsf T}y+s=c.
+    \]
+    其增广拉格朗日函数（乘子 $x$）为
+    \[
+    \mathcal{L}_\rho(y,s;x)=-b^{\mathsf T}y+I_{\mathbb{R}_+^n}(s)
+    +x^{\mathsf T}(A^{\mathsf T}y+s-c)+\frac{\rho}{2}\|A^{\mathsf T}y+s-c\|_2^2,
+    \]
+    并按 MM 更新 $(y,s)$ 与 $x$。
+
+    \item 一般情形下，增广拉格朗日/乘子法保证收敛但\textbf{不保证}有限步终止。
+    若进一步满足一定正则性（例如最优解非退化/严格互补）且每步子问题精确求解，乘子序列可能在有限步进入对偶最优集合，
+    此时约束残差变为 $0$ 并保持，从而达到有限终止。
+\end{enumerate}
+\end{solution}
+
+\end{document}
+

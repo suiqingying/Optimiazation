@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+
+\newcommand{\HomeworkHeader}{作业11}
+\input{../_shared/preamble.tex}
+
+\begin{document}
+\makeCustomTitle{11}
+
+\begin{problem}[ADMM 一次迭代]
+使用交替方向乘子法（ADMM）求解问题
+\[
+\min_{x,y}\ (x-1)^2+(y-2)^2,\qquad \text{s.t. } 2x+3y=5.
+\]
+要求做一次迭代，取二次罚项系数 $\rho=0.5$，步长 $\tau=1$。
+\end{problem}
+\begin{solution}
+将目标写成可分形式 $f(x)=(x-1)^2,\ g(y)=(y-2)^2$，约束为 $2x+3y=5$。采用 scaled 形式 ADMM，
+设 $u$ 为 scaled 对偶变量，则迭代为
+\[
+\begin{aligned}
+x^{k+1}&=\arg\min_x\ f(x)+\frac{\rho}{2}\big(2x+3y^k-5+u^k\big)^2,\\
+y^{k+1}&=\arg\min_y\ g(y)+\frac{\rho}{2}\big(2x^{k+1}+3y-5+u^k\big)^2,\\
+u^{k+1}&=u^k+\tau\big(2x^{k+1}+3y^{k+1}-5\big).
+\end{aligned}
+\]
+两步子问题均为一元二次最小化，可由一阶条件直接得到
+\[
+x^{k+1}=\frac{1-\rho(3y^k-5+u^k)}{1+2\rho},
+\qquad
+y^{k+1}=\frac{4+15\rho-6\rho x^{k+1}-3\rho u^k}{2+9\rho}.
+\]
+代入 $\rho=0.5$ 得
+\[
+x^{k+1}=1.75-0.75\,y^k-0.25\,u^k,
+\qquad
+y^{k+1}=\frac{11.5-3x^{k+1}-1.5u^k}{6.5}.
+\]
+
+若取常用初值 $(x^0,y^0,u^0)=(0,0,0)$，则
+\[
+x^1=1.75,\qquad y^1=\frac{25}{26},\qquad
+u^1=u^0+\big(2x^1+3y^1-5\big)=\frac{18}{13}.
+\]
+\end{solution}
+
+\begin{problem}[约束优化问题]
+考虑约束优化问题
+\[
+\min_{x,y\in\mathbb{R}}\ \max\{e^{-x}+y,\ y^2\},\qquad \text{s.t. } y\ge 2.
+\]
+\begin{enumerate}[label=(\alph*)]
+    \item 通过引入松弛变量 $z$，说明该问题等价于
+    \[
+    \min\ \max\{e^{-x}+y,\ y^2\}+I_{\mathbb{R}_+}(z),\qquad \text{s.t. } y-z=2;
+    \]
+    \item 推导 (a) 中问题的对偶问题，并求出原始问题的最优解；
+    \item 对 (a) 中的问题形式，使用 ADMM 求解时可能会遇到什么问题？
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+    \item 约束 $y\ge 2$ 等价于存在 $z\ge 0$ 使得 $y=2+z$，即 $y-z=2$ 且 $z\in\mathbb{R}_+$。
+    于是可将 $z\ge 0$ 通过指示函数 $I_{\mathbb{R}_+}(z)$（当 $z\ge 0$ 取 $0$，否则取 $+\infty$）并入目标，得到给定等价形式。
+
+    \item 为方便对偶化，引入上界变量 $t$（epigraph）：
+    \[
+    \min_{x,y,z,t}\ t+I_{\mathbb{R}_+}(z)
+    \ \ \text{s.t.}\ \ e^{-x}+y\le t,\ \ y^2\le t,\ \ y-z=2.
+    \]
+    对不等式约束引入乘子 $\alpha\ge 0,\beta\ge 0$，对等式引入乘子 $\nu\in\mathbb{R}$，其拉格朗日函数为
+    \[
+    \mathcal{L}=t+I_{\mathbb{R}_+}(z)+\alpha(e^{-x}+y-t)+\beta(y^2-t)+\nu(y-z-2).
+    \]
+    对 $t$ 取下确界要求 $1-\alpha-\beta=0$（否则为 $-\infty$），即 $\alpha+\beta=1$。此时
+    \[
+    \inf_x \alpha e^{-x}=0.
+    \]
+    对 $z$ 取下确界，需 $\nu\le 0$（否则 $\inf_{z\ge 0}(-\nu z)=-\infty$），并得 $\inf_z(I_{\mathbb{R}_+}(z)-\nu z)=0$。
+    对 $y$ 取下确界，若 $\beta>0$，
+    \[
+    \inf_y\ \big(\beta y^2+(\alpha+\nu)y\big)=-\frac{(\alpha+\nu)^2}{4\beta}.
+    \]
+    综上得到对偶问题（对 $\beta=0$ 情形需额外满足 $\alpha+\nu=0$ 以避免 $-\infty$，可并入下式的极限情形）：
+    \[
+    \max_{\alpha,\beta,\nu}\ -\frac{(\alpha+\nu)^2}{4\beta}-2\nu
+    \quad \text{s.t. } \alpha\ge 0,\ \beta\ge 0,\ \alpha+\beta=1,\ \nu\le 0.
+    \]
+    取 $\alpha=0,\beta=1$，目标化为 $-\nu^2/4-2\nu$，在 $\nu\le 0$ 上最大值取于 $\nu^\star=-4$，且最优值为 $4$。
+
+    由 KKT 的 $y$-站立性条件 $2\beta y+(\alpha+\nu)=0$ 得 $y^\star=2$；从 $z$ 的互补条件可取 $z^\star=0$。
+    原问题中取 $y^\star=2$ 后，目标为 $\max\{e^{-x}+2,4\}=4$ 只需满足 $e^{-x}+2\le 4$，
+    即 $x\ge -\ln 2$。因此原始问题最优解为
+    \[
+    y^\star=2,\qquad x^\star\in[-\ln 2,\ +\infty),\qquad f^\star=4.
+    \]
+
+    \item 直接对 (a) 的形式应用 ADMM 时，常见困难包括：
+    \begin{itemize}
+        \item 目标含 $\max\{\cdot,\cdot\}$，在切换点处不可微，许多子问题需要用次梯度或额外变量（如引入 $t$）来处理；
+        \item $\max\{e^{-x}+y,\ y^2\}$ 在 $x,y$ 上耦合，若不再做变量分裂，ADMM 的 $x$/$y$ 更新往往不是简单的 proximal 形式，需要解非线性/分段问题；
+        \item 若引入更多分裂变量形成多块 ADMM，理论收敛性与数值稳定性可能比两块情形更敏感。
+    \end{itemize}
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[线性规划对偶问题的 ADMM]
+已知线性规划的对偶问题为
+\[
+\max\ b^{\mathsf T}y,\qquad \text{s.t. } A^{\mathsf T}y+s=c,\ \ s\ge 0.
+\]
+给出对该对偶问题应用 ADMM 的迭代格式。
+\end{problem}
+\begin{solution}
+令 $A\in\mathbb{R}^{m\times n}$，则 $y\in\mathbb{R}^m$，$s,c\in\mathbb{R}^n$。
+将最大化问题改写为最小化并把 $s\ge 0$ 写成指示函数：
+\[
+\min_{y,s}\ -b^{\mathsf T}y + I_{\mathbb{R}_+^m}(s)\qquad
+\text{s.t. } A^{\mathsf T}y+s=c,
+\]
+其中 $I_{\mathbb{R}_+^n}(s)=0$（当 $s\ge 0$）否则为 $+\infty$。其 scaled 形式 ADMM 为（$\rho>0$）：
+\[
+\begin{aligned}
+y^{k+1}
+&=\arg\min_y\ \Big(-b^{\mathsf T}y+\frac{\rho}{2}\big\|A^{\mathsf T}y+s^k-c+u^k\big\|_2^2\Big),\\
+s^{k+1}
+&=\arg\min_{s}\ \Big(I_{\mathbb{R}_+^n}(s)+\frac{\rho}{2}\big\|A^{\mathsf T}y^{k+1}+s-c+u^k\big\|_2^2\Big),\\
+u^{k+1}
+&=u^k+\big(A^{\mathsf T}y^{k+1}+s^{k+1}-c\big).
+\end{aligned}
+\]
+其中 $y$-步为一无约束二次问题，满足正规方程
+\[
+(\rho AA^{\mathsf T})y^{k+1}=b-\rho A(s^k-c+u^k),
+\]
+（若 $AA^{\mathsf T}$ 不可逆可按最小二乘/伪逆求解）；$s$-步为投影
+\[
+s^{k+1}=\Pi_{\mathbb{R}_+^n}\big(c-A^{\mathsf T}y^{k+1}-u^k\big)
+=\big[c-A^{\mathsf T}y^{k+1}-u^k\big]_+,
+\]
+其中 $[\cdot]_+$ 表示逐分量取 $\max\{\cdot,0\}$。
+\end{solution}
+
+\begin{problem}[ADMM 形式与迭代步骤]
+考虑模型
+\[
+\min_x\ \big\{f(x)+g(Ax)\big\},
+\]
+其中 $f,g$ 均为 proper closed functions。将该模型改写成能被 ADMM 算法求解的形式，并写出 ADMM 的迭代步骤。
+\end{problem}
+\begin{solution}
+引入辅助变量 $z=Ax$，得到等价问题
+\[
+\min_{x,z}\ f(x)+g(z),\qquad \text{s.t. } Ax-z=0.
+\]
+其 scaled 形式 ADMM 迭代为
+\[
+\begin{aligned}
+x^{k+1}&=\arg\min_x\ f(x)+\frac{\rho}{2}\|Ax-z^k+u^k\|_2^2,\\
+z^{k+1}&=\arg\min_z\ g(z)+\frac{\rho}{2}\|Ax^{k+1}-z+u^k\|_2^2,\\
+u^{k+1}&=u^k+\big(Ax^{k+1}-z^{k+1}\big),
+\end{aligned}
+\]
+其中 $u$ 为 scaled 对偶变量、$\rho>0$ 为罚参数。
+\end{solution}
+
+\end{document}

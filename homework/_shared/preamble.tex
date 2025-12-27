@@ -1,0 +1,148 @@
+% Shared LaTeX preamble for homework/*/main.tex
+
+% --- Base layout ---
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2cm, right=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK} % CJK fallback to avoid missing glyphs in Latin fonts
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[svgnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{automata, positioning, arrows.meta, bending, backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+
+% --- Languages & fonts ---
+\usepackage[english]{babel}
+\babelprovide[import, main]{chinese}
+
+% Font fallbacks (for portability across machines)
+\IfFontExistsTF{Linux Libertine O}{\newcommand{\LatinSerifFont}{Linux Libertine O}}{\newcommand{\LatinSerifFont}{TeX Gyre Pagella}}
+\IfFontExistsTF{Linux Biolinum O}{\newcommand{\LatinSansFont}{Linux Biolinum O}}{\newcommand{\LatinSansFont}{TeX Gyre Heros}}
+\IfFontExistsTF{Noto Sans Mono}{\newcommand{\LatinMonoFont}{Noto Sans Mono}}{\IfFontExistsTF{Consolas}{\newcommand{\LatinMonoFont}{Consolas}}{\newcommand{\LatinMonoFont}{Latin Modern Mono}}}
+
+\IfFontExistsTF{Noto Serif CJK SC}{\newcommand{\CJKSerifFont}{Noto Serif CJK SC}}{\IfFontExistsTF{Source Han Serif SC}{\newcommand{\CJKSerifFont}{Source Han Serif SC}}{\newcommand{\CJKSerifFont}{SimSun}}}
+\IfFontExistsTF{Noto Sans CJK SC}{\newcommand{\CJKSansFont}{Noto Sans CJK SC}}{\IfFontExistsTF{Source Han Sans SC}{\newcommand{\CJKSansFont}{Source Han Sans SC}}{\newcommand{\CJKSansFont}{Microsoft YaHei}}}
+\IfFontExistsTF{Noto Sans Mono CJK SC}{\newcommand{\CJKMonoFont}{Noto Sans Mono CJK SC}}{\IfFontExistsTF{Sarasa Mono SC}{\newcommand{\CJKMonoFont}{Sarasa Mono SC}}{\newcommand{\CJKMonoFont}{\LatinMonoFont}}}
+
+\babelfont{rm}[UprightFont=*, BoldFont=* Bold, ItalicFont=* Italic, Scale=1.05]{\LatinSerifFont}
+\babelfont{sf}[UprightFont=*, BoldFont=* Bold, Scale=1.05]{\LatinSansFont}
+\babelfont[chinese]{rm}{\CJKSerifFont}
+\babelfont[chinese]{sf}{\CJKSansFont}
+\babelfont{tt}{\LatinMonoFont}
+\babelfont[chinese]{tt}{\CJKMonoFont}
+
+% xeCJK font setup (kept consistent with babelfont)
+\setCJKmainfont{\CJKSerifFont}
+\setCJKsansfont{\CJKSansFont}
+\setCJKmonofont{\CJKMonoFont}
+
+% --- Colors ---
+\definecolor{primaryColor}{RGB}{46, 52, 64}
+\definecolor{accentColor}{RGB}{94, 129, 172}
+\definecolor{boxFill}{RGB}{236, 240, 241}
+\definecolor{solLine}{RGB}{163, 190, 140}
+\definecolor{expandColor}{RGB}{191, 97, 106}
+
+% --- TikZ styles (DFA / NFA / PDA) ---
+\tikzset{
+    dfa_state/.style={
+        state,
+        thick,
+        draw=accentColor,
+        fill=boxFill,
+        text=primaryColor,
+        minimum size=1.1cm
+    },
+    dfa_edge/.style={
+        ->,
+        >=stealth,
+        thick,
+        draw=primaryColor,
+        auto
+    },
+    pda_node/.style={
+        state,
+        thick,
+        draw=accentColor,
+        fill=boxFill,
+        text=primaryColor,
+        minimum size=1.2cm
+    },
+    pda_edge/.style={
+        ->,
+        >=stealth,
+        thick,
+        draw=primaryColor,
+        auto
+    },
+    rule_expand/.style={
+        pda_edge,
+        draw=expandColor,
+        text=expandColor
+    },
+    rule_match/.style={
+        pda_edge,
+        draw=solLine,
+        text=solLine!80!black
+    }
+}
+
+% --- Header / footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\providecommand{\CourseHeader}{人工智能的数学基础}
+\lhead{\color{accentColor}\textbf{\CourseHeader\ 作业}}
+\rhead{\color{primaryColor}\textbf{\HomeworkHeader}}
+\cfoot{\small 第 \thepage \ 页，共 \pageref{LastPage} 页}
+\setlength{\headheight}{24pt}
+\addtolength{\topmargin}{-12pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accentColor}\leaders\hrule height \headrulewidth\hfill}}
+
+% --- Problem box ---
+\newtcolorbox[auto counter]{problem}[1][]{
+    enhanced,
+    breakable,
+    colback=boxFill,
+    colframe=accentColor,
+    coltitle=white,
+    fonttitle=\bfseries\large,
+    title={题目 ~\thetcbcounter \quad #1},
+    boxrule=0.5mm,
+    arc=3mm,
+    drop shadow=black!15!white,
+    attach boxed title to top left={xshift=0.5cm, yshift*=-3mm},
+    boxed title style={colback=accentColor}
+}
+
+% --- Solution environment ---
+\newenvironment{solution}{
+    \par\vspace{10pt}
+    \noindent\textbf{\color{solLine} \Large \textit{Solution.}} \par
+    \begingroup\color{primaryColor}\sloppy
+    \leftskip1em \rightskip1em
+    \noindent\rule{\textwidth}{0.4pt}
+    \par\vspace{5pt}
+}{
+    \par\vspace{10pt}
+    \noindent\rule[0.5ex]{\textwidth}{0.1pt}
+    \endgroup
+    \vspace{1.2cm}
+}
+
+% --- Title ---
+\newcommand{\makeCustomTitle}[1]{
+    \begin{center}
+        \vspace*{1cm}
+        {\Huge \bfseries \color{primaryColor} 作业 #1}\\
+        \vspace{0.5cm}
+        {\Large \color{accentColor} \today}
+        \vspace{1.2cm}
+    \end{center}
+}

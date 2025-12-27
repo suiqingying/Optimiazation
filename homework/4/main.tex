@@ -1,0 +1,154 @@
+\documentclass[11pt]{article}
+
+\newcommand{\HomeworkHeader}{作业4}
+\input{../_shared/preamble.tex}
+
+\begin{document}
+\makeCustomTitle{4}
+
+\begin{problem}[转化为线性规划]
+将下面问题转化为线性规划：给定 $A\in\mathbb{R}^{m\times n}$，$b\in\mathbb{R}^m$，
+\[
+\text{(a)}\ \min_{x\in\mathbb{R}^n}\ \|Ax-b\|_1,\ \ \text{s.t. } \|x\|_\infty\le 1;\qquad
+\text{(b)}\ \min_{x\in\mathbb{R}^n}\ \|x\|_1,\ \ \text{s.t. } \|Ax-b\|_\infty\le 1.
+\]
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+    \item 令辅助变量 $t\in\mathbb{R}^m$，约束 $t\ge 0$ 且 $-t\le Ax-b\le t$（逐分量），则 $\|Ax-b\|_1=\mathbf{1}^{\mathsf T}t$。
+    约束 $\|x\|_\infty\le 1$ 等价于 $-1\le x_i\le 1$（$i=1,\dots,n$）。
+    因此 (a) 等价于线性规划
+    \[
+    \min_{x,t}\ \mathbf{1}^{\mathsf T}t\quad
+    \text{s.t. } -t\le Ax-b\le t,\ \ t\ge 0,\ \ -\mathbf{1}\le x\le \mathbf{1}.
+    \]
+
+    \item 令 $u\in\mathbb{R}^n$，约束 $u\ge 0$ 且 $-u\le x\le u$，则 $\|x\|_1=\mathbf{1}^{\mathsf T}u$。
+    约束 $\|Ax-b\|_\infty\le 1$ 等价于 $-\mathbf{1}\le Ax-b\le \mathbf{1}$。
+    因此 (b) 等价于线性规划
+    \[
+    \min_{x,u}\ \mathbf{1}^{\mathsf T}u\quad
+    \text{s.t. } -u\le x\le u,\ \ u\ge 0,\ \ -\mathbf{1}\le Ax-b\le \mathbf{1}.
+    \]
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[带盒约束的线性规划求解]
+求解下列线性规划：给定向量 $c\in\mathbb{R}^n$，
+\[
+\text{(a)}\ \min_{x\in\mathbb{R}^n}\ c^{\mathsf T}x,\ \ \text{s.t. } 0\le x\le 1;\qquad
+\text{(b)}\ \min_{x\in\mathbb{R}^n}\ c^{\mathsf T}x,\ \ \text{s.t. } -1\le x\le 1.
+\]
+\end{problem}
+\begin{solution}
+两问均为逐分量可分的线性目标 + 盒约束问题。
+\begin{enumerate}[label=(\alph*)]
+    \item 目标为 $\sum_{i=1}^n c_i x_i$ 且 $x_i\in[0,1]$。最优解逐分量为
+    \[
+    x_i^\star=\begin{cases}
+    1,& c_i<0,\\
+    0,& c_i>0,\\
+    \text{任意 }[0,1]\text{ 内},& c_i=0,
+    \end{cases}
+    \qquad
+    f^\star=\sum_{i=1}^n \min\{0,c_i\}.
+    \]
+    \item 约束为 $x_i\in[-1,1]$。最优解逐分量为
+    \[
+    x_i^\star=\begin{cases}
+    -1,& c_i>0,\\
+    1,& c_i<0,\\
+    \text{任意 }[-1,1]\text{ 内},& c_i=0,
+    \end{cases}
+    \qquad
+    f^\star=-\sum_{i=1}^n |c_i|.
+    \]
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[转化为半定规划]
+给定矩阵 $A_i\in\mathbb{S}^m$（$i=0,1,\dots,n$），定义线性映射
+\[
+A(x)=A_0+\sum_{i=1}^n x_iA_i,
+\]
+记 $A(x)$ 的特征值为 $\lambda_1(x)\ge\lambda_2(x)\ge\cdots\ge\lambda_m(x)$。将下面优化问题转化为半定规划：
+\[
+\text{(a)}\ \min_{x\in\mathbb{R}^n}\ \lambda_1(x)-\lambda_m(x);\qquad
+\text{(b)}\ \min_{x\in\mathbb{R}^n}\ \sum_{i=1}^m|\lambda_i(x)|.
+\]
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+    \item 记 $\lambda_{\max}(A(x))=\lambda_1(x)$，$\lambda_{\min}(A(x))=\lambda_m(x)$。
+    引入标量变量 $t,s$，利用
+    \[
+    \lambda_{\max}(A(x))\le t\iff tI-A(x)\succeq 0,\qquad
+    \lambda_{\min}(A(x))\ge s\iff A(x)-sI\succeq 0,
+    \]
+    得到等价 SDP：
+    \[
+    \min_{x,t,s}\ t-s\quad
+    \text{s.t. } tI-A(x)\succeq 0,\ \ A(x)-sI\succeq 0.
+    \]
+
+    \item 对称矩阵的 $\sum_i|\lambda_i|$ 等于核范数 $\|A(x)\|_\ast$。
+    利用分解 $A(x)=P-N$（其中 $P\succeq 0,\ N\succeq 0$）且 $\|A(x)\|_\ast=\min\{\mathrm{tr}(P)+\mathrm{tr}(N):A(x)=P-N,\ P,N\succeq 0\}$，
+    得到等价 SDP：
+    \[
+    \min_{x,P,N}\ \mathrm{tr}(P)+\mathrm{tr}(N)\quad
+    \text{s.t. } A(x)=P-N,\ \ P\succeq 0,\ \ N\succeq 0.
+    \]
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[矩阵变量的最小二乘]
+考虑问题
+\[
+\min_{X_1\in\mathbb{R}^{q\times p},\ X_2\in\mathbb{R}^{q\times q}}\ \sum_{i=1}^m \|X_2X_1a_i-b_i\|_2^2,
+\]
+其中 $a_i\in\mathbb{R}^p$，$b_i\in\mathbb{R}^q$（$i=1,2,\dots,m$）。
+\begin{enumerate}[label=(\alph*)]
+    \item 计算目标函数关于 $X_1,X_2$ 的导数；
+    \item 给出该问题的一个最优解（可不唯一）。
+\end{enumerate}
+\end{problem}
+\begin{solution}
+令 $A=[a_1,\dots,a_m]\in\mathbb{R}^{p\times m}$，$B=[b_1,\dots,b_m]\in\mathbb{R}^{q\times m}$。
+则目标函数可写为
+\[
+F(X_1,X_2)=\|X_2X_1A-B\|_F^2.
+\]
+记残差矩阵 $R\coloneqq X_2X_1A-B$。
+
+\begin{enumerate}[label=(\alph*)]
+    \item 利用微分
+    \[
+    \mathrm{d}F=2\langle R,\mathrm{d}R\rangle
+    =2\langle R,\mathrm{d}X_2\,X_1A+X_2\,\mathrm{d}X_1\,A\rangle,
+    \]
+    得
+    \[
+    \nabla_{X_2}F=2R\,(X_1A)^{\mathsf T},
+    \qquad
+    \nabla_{X_1}F=2X_2^{\mathsf T}R\,A^{\mathsf T}.
+    \]
+
+    \item 令 $W\coloneqq X_2X_1\in\mathbb{R}^{q\times p}$，则问题等价于
+    \[
+    \min_{W\in\mathbb{R}^{q\times p}}\ \|WA-B\|_F^2,
+    \]
+    因为对任意 $W$ 都可取 $X_2=I_q,\ X_1=W$ 使得 $X_2X_1=W$。
+    该最小二乘问题的一个最优解为
+    \[
+    W^\star=BA^\dagger,
+    \]
+    其中 $A^\dagger$ 为 Moore--Penrose 伪逆（若 $A$ 满行秩，则 $W^\star=BA^{\mathsf T}(AA^{\mathsf T})^{-1}$）。
+    因此可取
+    \[
+    X_2^\star=I_q,\qquad X_1^\star=W^\star
+    \]
+    为原问题的一个最优解；并且该解一般不唯一（例如任意可逆矩阵 $Q\in\mathbb{R}^{q\times q}$，取 $X_2=Q,\ X_1=Q^{-1}W^\star$ 也同样最优）。
+\end{enumerate}
+\end{solution}
+
+\end{document}

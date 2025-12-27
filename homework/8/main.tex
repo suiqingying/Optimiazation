@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+
+\newcommand{\HomeworkHeader}{作业8}
+\input{../_shared/preamble.tex}
+
+\begin{document}
+\makeCustomTitle{8}
+
+\begin{problem}[次微分的基本性质]
+课件的第四章定义了次梯度和次微分。在次梯度方法中，要从迭代点的次微分中选取一个次梯度作为迭代方向。请回答以下问题：
+\begin{enumerate}[label=(\arabic*)]
+    \item 考虑函数 $f:\mathbb{R}^n\to\mathbb{R}$，$f(x)=\|x\|_1$，证明 $\partial f(0)=[-1,1]^n$。
+    \item 考虑非空集合 $S\subset\mathbb{R}^n$ 的指示函数 $f(x)=\delta_S(x)$，求其在任意一点 $z\in S$ 上的次微分 $\partial f(z)$。
+    \item 观察以上两小题结果，发现所求得的次微分都是闭且凸的集合。事实上该结论是广泛成立的：考虑任意恰当凸函数 $f:\mathbb{R}^n\to\mathbb{R}$，证明对任意的 $x\in\mathbb{R}^n$，$\partial f(x)$ 是闭且凸的。
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\arabic*)]
+    \item 由次梯度定义：$g\in\partial f(0)$ 当且仅当对任意 $x$，
+    \[
+    f(x)\ge f(0)+g^{\mathsf T}(x-0)=g^{\mathsf T}x,
+    \]
+    即要求 $g^{\mathsf T}x\le \|x\|_1$ 对所有 $x$ 成立。
+    若 $g\in[-1,1]^n$，则由 Hölder 不等式
+    \[
+    g^{\mathsf T}x\le \|g\|_\infty\|x\|_1\le \|x\|_1,
+    \]
+    故 $g\in\partial f(0)$。
+    反之，若 $g\in\partial f(0)$，取 $x=e_i\,\mathrm{sign}(g_i)$（$e_i$ 为第 $i$ 个标准基向量），则
+    \[
+    |g_i|=g^{\mathsf T}x\le \|x\|_1=1,
+    \]
+    从而 $g_i\in[-1,1]$ 对所有 $i$ 成立，即 $g\in[-1,1]^n$。因此 $\partial f(0)=[-1,1]^n$。
+
+    \item 由指示函数定义，
+    \[
+    \delta_S(x)=\begin{cases}0,&x\in S,\\ +\infty,&x\notin S.\end{cases}
+    \]
+    $g\in\partial \delta_S(z)$ 当且仅当对所有 $x$，
+    \[
+    \delta_S(x)\ge \delta_S(z)+g^{\mathsf T}(x-z)=g^{\mathsf T}(x-z).
+    \]
+    当 $x\in S$ 时左侧为 $0$，故必须满足 $g^{\mathsf T}(x-z)\le 0$ 对所有 $x\in S$ 成立；当 $x\notin S$ 时左侧为 $+\infty$，不产生额外限制。
+    因此
+    \[
+    \partial \delta_S(z)=\{g:\ g^{\mathsf T}(x-z)\le 0,\ \forall x\in S\}.
+    \]
+    若 $S$ 为闭凸集，该集合即为 $S$ 在 $z$ 处的法锥（normal cone）$N_S(z)$。
+
+    \item 若 $\partial f(x)=\varnothing$，结论显然成立。下设 $\partial f(x)\neq\varnothing$。
+
+    \textbf{凸性：} 任取 $g_1,g_2\in\partial f(x)$ 与 $\theta\in[0,1]$。对任意 $y$，
+    \[
+    f(y)\ge f(x)+g_1^{\mathsf T}(y-x),\qquad f(y)\ge f(x)+g_2^{\mathsf T}(y-x).
+    \]
+    对两式取非负线性组合，得
+    \[
+    f(y)\ge f(x)+(\theta g_1+(1-\theta)g_2)^{\mathsf T}(y-x),
+    \]
+    故 $\theta g_1+(1-\theta)g_2\in\partial f(x)$，因此 $\partial f(x)$ 为凸集。
+
+    \textbf{闭性：} 取序列 $g^k\in\partial f(x)$ 且 $g^k\to g$。对任意 $y$，
+    \[
+    f(y)\ge f(x)+(g^k)^{\mathsf T}(y-x).
+    \]
+    令 $k\to\infty$，得 $f(y)\ge f(x)+g^{\mathsf T}(y-x)$ 对所有 $y$ 成立，因此 $g\in\partial f(x)$。
+    故 $\partial f(x)$ 为闭集。
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[次梯度存在性与凸性假设]
+次梯度法作为求解不可微优化问题的方法，我们对其的一个基本要求是：它应当在每个（可能的）迭代点上都能取到次梯度，即次微分不是空集。请回答以下问题：
+\begin{enumerate}[label=(\arabic*)]
+    \item 在分析次梯度法收敛性时，要求目标函数的凸性，这个假设是否太强？从上述基本要求出发，在某种程度上说明该假设的必要性。
+    考虑恰当函数 $f:\mathbb{R}^n\to(-\infty,+\infty]$ 且 $\mathrm{dom}(f)$ 是凸集。若对任意 $x\in\mathrm{dom}(f)$ 都有其次微分 $\partial f(x)\neq\varnothing$，证明 $f$ 是凸函数。
+    \item 以上结论说明在上述基本要求下，目标的凸性在某种程度上是必要的。但反之，仅要求凸性是否可以满足基本要求？考虑恰当凸函数 $f:\mathbb{R}\to(-\infty,+\infty]$：
+    \[
+    f(x)=\begin{cases}
+    -\sqrt{x}, & x\ge 0,\\
+    +\infty, & \text{else}.
+    \end{cases}
+    \]
+    证明 $\partial f(0)=\varnothing$。
+    \item 将投影次梯度法应用于优化问题 $\min\{f(x),\ x\in C\}$ 时，需要作若干假设。其中不仅假设 $f$ 的凸性，也假设 $C\subset \mathrm{int}(\mathrm{dom}(f))$（$\mathrm{int}$ 表示取内点集），该假设是为了保证上述基本要求的成立。
+    在基本要求得到保证的前提下，这个假设是否可以去掉？说明理由。
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\arabic*)]
+    \item 取任意 $x,y\in\mathrm{dom}(f)$ 与 $\theta\in(0,1)$，并令 $z=\theta x+(1-\theta)y\in\mathrm{dom}(f)$。
+    由假设 $\partial f(z)\neq\varnothing$，取 $g\in\partial f(z)$，则对所有 $u$ 有
+    \[
+    f(u)\ge f(z)+g^{\mathsf T}(u-z).
+    \]
+    分别令 $u=x$ 与 $u=y$ 得
+    \[
+    f(x)\ge f(z)+g^{\mathsf T}(x-z),\qquad f(y)\ge f(z)+g^{\mathsf T}(y-z).
+    \]
+    取 $\theta$ 与 $1-\theta$ 的线性组合：
+    \[
+    \theta f(x)+(1-\theta)f(y)\ge f(z)+g^{\mathsf T}\big(\theta(x-z)+(1-\theta)(y-z)\big)=f(z),
+    \]
+    因为 $\theta(x-z)+(1-\theta)(y-z)=0$。故 $f(z)\le \theta f(x)+(1-\theta)f(y)$，即 $f$ 凸。
+    这说明若希望“在所有可能迭代点都能取到次梯度”这一基本要求成立到足够强的程度（如对 $\mathrm{dom}(f)$ 上每点都成立），凸性并非可有可无。
+
+    \item 若 $g\in\partial f(0)$，则对所有 $x\ge 0$，
+    \[
+    -\sqrt{x}=f(x)\ge f(0)+g(x-0)=g x.
+    \]
+    对任意 $x>0$，两边除以 $x$ 得 $g\le -1/\sqrt{x}$。令 $x\downarrow 0$，右端趋于 $-\infty$，因此不存在有限实数 $g$ 满足该不等式对所有 $x>0$ 成立。
+    故 $\partial f(0)=\varnothing$。
+
+    \item 一般情形下不能直接去掉。理由是：即便 $f$ 为闭凸函数，$\partial f(x)$ 在边界点 $x\in\partial(\mathrm{dom}(f))$ 也可能为空（上一问即为例子）。
+    若仅假设 $x^k\in C\subset \mathrm{dom}(f)$，迭代点可能落在 $\mathrm{dom}(f)$ 的边界，从而无法保证“可取到次梯度”。
+
+    但该假设可以被\textbf{替换/弱化}：例如要求 $C\subset \mathrm{ri}(\mathrm{dom}(f))$（相对内点）或直接要求对所有 $x\in C$ 都有 $\partial f(x)\neq\varnothing$。
+    只要能确保迭代点始终落在次微分非空的位置，上述基本要求就成立。
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[次梯度方向未必是下降方向]
+考虑函数 $f:\mathbb{R}^2\to\mathbb{R}$，$f(x_1,x_2)=|x_1|+2|x_2|$。
+\begin{enumerate}[label=(\arabic*)]
+    \item 证明 $\partial f(1,0)=\{(1,\alpha):|\alpha|\le 2\}$；
+    \item 找到一个次梯度 $g\in\partial f(1,0)$，使得对任意 $t>0$ 都有 $f((1,0)-tg)>f((1,0))$。
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\arabic*)]
+    \item $|x_1|$ 在 $x_1=1>0$ 处可微，导数为 $1$；$2|x_2|$ 在 $x_2=0$ 处次微分为 $2[-1,1]=[-2,2]$。
+    由可分结构 $f(x_1,x_2)=|x_1|+2|x_2|$ 可得
+    \[
+    \partial f(1,0)=\{1\}\times[-2,2]=\{(1,\alpha):|\alpha|\le 2\}.
+    \]
+
+    \item 取 $g=(1,2)\in\partial f(1,0)$。则对任意 $t>0$，
+    \[
+    (1,0)-tg=(1-t,-2t),
+    \]
+    因而
+    \[
+    f((1,0)-tg)=|1-t|+2|{-2t}|=|1-t|+4t.
+    \]
+    当 $0<t\le 1$ 时，$|1-t|=1-t$，故 $f=1+3t>1=f(1,0)$；
+    当 $t>1$ 时，$|1-t|=t-1$，故 $f=5t-1>1$。
+    因此对所有 $t>0$ 都有 $f((1,0)-tg)>f((1,0))$。
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[牛顿法局部收敛性证明中的关键一步]
+第七章课件第 8 页红字问题为：说明存在 $r>0$ 使得当 $\|x-x^\star\|\le r$ 时有
+\[
+\big(\nabla^2 f(x)\big)^{-1}\preceq 2\big(\nabla^2 f(x^\star)\big)^{-1},
+\]
+从而可完成经典牛顿法的局部二次收敛证明。
+\end{problem}
+\begin{solution}
+设 $f$ 二阶连续可微，且在最优解附近 $\nabla^2 f(x^\star)\succ 0$。记
+\[
+H(x)=\nabla^2 f(x),\qquad H_\star=H(x^\star).
+\]
+由于 $H$ 连续，存在 $r>0$ 使得当 $\|x-x^\star\|\le r$ 时
+\[
+\|H(x)-H_\star\|_2\le \frac12\,\lambda_{\min}(H_\star).
+\]
+于是对任意向量 $v$，
+\[
+v^{\mathsf T}H(x)v
+=v^{\mathsf T}H_\star v+v^{\mathsf T}(H(x)-H_\star)v
+\ge \lambda_{\min}(H_\star)\|v\|_2^2-\|H(x)-H_\star\|_2\|v\|_2^2
+\ge \frac12\,\lambda_{\min}(H_\star)\|v\|_2^2.
+\]
+这等价于矩阵不等式 $H(x)\succeq \tfrac12 H_\star$。对正定矩阵的 Loewner 序有“取逆会反向”：
+若 $0\prec A\preceq B$，则 $B^{-1}\preceq A^{-1}$。因此
+\[
+H(x)\succeq \frac12 H_\star
+\ \Longrightarrow\ 
+H(x)^{-1}\preceq 2H_\star^{-1}.
+\]
+这正是课件中红字所要求的结论。
+\end{solution}
+
+\end{document}

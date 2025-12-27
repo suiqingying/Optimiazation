@@ -1,0 +1,269 @@
+\documentclass[11pt]{article}
+
+\newcommand{\HomeworkHeader}{作业9}
+\input{../_shared/preamble.tex}
+
+\begin{document}
+\makeCustomTitle{9}
+
+\begin{problem}[经典牛顿法一步迭代]
+使用步长为 $1$ 的经典牛顿算法求解优化问题
+\[
+\min_{x=(t_1,t_2)}\ f(x)=t_1^4+t_1^2+t_2^2.
+\]
+选取初始点 $x^0=(\varepsilon,\varepsilon)^{\mathsf T}$，其中 $\varepsilon>0$ 充分小。计算下一步迭代 $x^1$，并证明 $\|x^1\|_2=O(\varepsilon^3)$。
+\end{problem}
+\begin{solution}
+梯度与 Hessian 为
+\[
+\nabla f(t_1,t_2)=\begin{pmatrix}4t_1^3+2t_1\\ 2t_2\end{pmatrix},\qquad
+\nabla^2 f(t_1,t_2)=\begin{pmatrix}12t_1^2+2 & 0\\ 0&2\end{pmatrix}.
+\]
+牛顿方向满足 $\nabla^2 f(x^0)\,d^0=-\nabla f(x^0)$，因此
+\[
+d_1^0=-\frac{4\varepsilon^3+2\varepsilon}{12\varepsilon^2+2}
+=-\varepsilon\cdot \frac{1+2\varepsilon^2}{1+6\varepsilon^2},\qquad
+d_2^0=-\frac{2\varepsilon}{2}=-\varepsilon.
+\]
+步长为 $1$ 得
+\[
+t_2^1=\varepsilon+d_2^0=0,
+\qquad
+t_1^1=\varepsilon+d_1^0
+=\varepsilon\Big(1-\frac{1+2\varepsilon^2}{1+6\varepsilon^2}\Big)
+=\varepsilon\cdot\frac{4\varepsilon^2}{1+6\varepsilon^2}
+=\frac{4\varepsilon^3}{1+6\varepsilon^2}.
+\]
+于是
+\[
+x^1=\Big(\frac{4\varepsilon^3}{1+6\varepsilon^2},\ 0\Big)^{\mathsf T},
+\qquad
+\|x^1\|_2=\frac{4\varepsilon^3}{1+6\varepsilon^2}=O(\varepsilon^3).
+\]
+\end{solution}
+
+\begin{problem}[拟牛顿法（精确线搜索）]
+使用拟牛顿法结合精确线搜索求解
+\[
+\min_{x\in\mathbb{R}^2}\ f(x)=x_1^2+2x_2^2.
+\]
+选取初始点 $x^0=(1,1)^{\mathsf T}$，初始海瑟估计矩阵 $H_0=I$，分别用 BFGS 和 DFP 方法写出前两步迭代过程。
+\end{problem}
+\begin{solution}
+将 $f(x)=x_1^2+2x_2^2$ 写成 $f(x)=\tfrac12 x^{\mathsf T}Qx$，其中 $Q=\mathrm{diag}(2,4)$。
+梯度 $g(x)=\nabla f(x)=Qx=(2x_1,4x_2)^{\mathsf T}$。
+下面直接按 BFGS/DFP 的定义与精确线搜索计算两步。
+
+初始 $x^0=(1,1)^{\mathsf T}$，$g^0=(2,4)^{\mathsf T}$，$H_0=I$，方向
+\[
+p^0=-H_0 g^0=-(2,4)^{\mathsf T}.
+\]
+精确线搜索令 $\phi(\alpha)=f(x^0+\alpha p^0)=(1-2\alpha)^2+2(1-4\alpha)^2$，
+解 $\phi'(\alpha)=0$ 得 $\alpha_0=\tfrac{5}{18}$，故
+\[
+x^1=x^0+\alpha_0 p^0=\Big(1-\frac{10}{18},\ 1-\frac{20}{18}\Big)^{\mathsf T}
+=\Big(\frac{4}{9},\ -\frac{1}{9}\Big)^{\mathsf T}.
+\]
+于是
+\[
+g^1=\Big(\frac{8}{9},\ -\frac{4}{9}\Big)^{\mathsf T},\quad
+s^0=x^1-x^0=\Big(-\frac{5}{9},\ -\frac{10}{9}\Big)^{\mathsf T},\quad
+y^0=g^1-g^0=\Big(-\frac{10}{9},\ -\frac{40}{9}\Big)^{\mathsf T},
+\quad
+(y^0)^{\mathsf T}s^0=\frac{50}{9}.
+\]
+
+\textbf{BFGS：} 记 $\rho_0=1/((y^0)^{\mathsf T}s^0)=\frac{9}{50}$，更新
+\[
+H_1=\big(I-\rho_0 s^0 y^{0\mathsf T}\big)H_0\big(I-\rho_0 y^0 s^{0\mathsf T}\big)+\rho_0 s^0 s^{0\mathsf T}.
+\]
+代入 $H_0=I$ 计算得
+\[
+H_1=
+\begin{pmatrix}
+\frac{169}{162} & -\frac{11}{81}\\[2pt]
+-\frac{11}{81} & \frac{23}{81}
+\end{pmatrix},
+\qquad
+p^1=-H_1g^1=\Big(-\frac{80}{81},\ \frac{20}{81}\Big)^{\mathsf T}.
+\]
+再做精确线搜索：$\alpha_1=-\frac{(g^1)^{\mathsf T}p^1}{(p^1)^{\mathsf T}Qp^1}=\frac{9}{20}$，
+于是
+\[
+x^2=x^1+\alpha_1p^1=(0,0)^{\mathsf T}.
+\]
+
+\textbf{DFP：} DFP 更新为
+\[
+H_1=H_0-\frac{H_0y^0(y^0)^{\mathsf T}H_0}{(y^0)^{\mathsf T}H_0y^0}
+\ +\ \frac{s^0(s^0)^{\mathsf T}}{(y^0)^{\mathsf T}s^0}.
+\]
+由 $H_0=I$ 可得
+\[
+H_1=
+\begin{pmatrix}
+\frac{305}{306} & -\frac{19}{153}\\[2pt]
+-\frac{19}{153} & \frac{43}{153}
+\end{pmatrix},
+\qquad
+p^1=-H_1g^1=\Big(-\frac{16}{17},\ \frac{4}{17}\Big)^{\mathsf T}.
+\]
+精确线搜索给出 $\alpha_1=\frac{17}{36}$，从而同样得到
+\[
+x^2=x^1+\alpha_1p^1=(0,0)^{\mathsf T}.
+\]
+\end{solution}
+
+\begin{problem}[推导 DFP 更新公式]
+仿照 BFGS 公式的推导过程，利用待定系数法推导 DFP 公式
+\[
+H^{k+1}=H^k-\frac{H^ky^k(H^ky^k)^{\mathsf T}}{(y^k)^{\mathsf T}H^ky^k}
+\ +\ \frac{s^k(s^k)^{\mathsf T}}{(y^k)^{\mathsf T}s^k}.
+\]
+\end{problem}
+\begin{solution}
+DFP 是对 $H$ 的秩二更新，满足割线条件 $H^{k+1}y^k=s^k$，并使 $H^{k+1}$ 尽量接近 $H^k$（在加权 Frobenius 范数意义下）。
+设更新形式为
+\[
+H^{k+1}=H^k+\alpha\, s^k(s^k)^{\mathsf T}+\beta\, H^k y^k (H^k y^k)^{\mathsf T},
+\]
+其中 $\alpha,\beta$ 为待定标量。将其代入割线条件：
+\[
+H^{k+1}y^k=H^k y^k+\alpha\, s^k(s^{k\mathsf T}y^k)+\beta\, H^k y^k (y^{k\mathsf T}H^ky^k)=s^k.
+\]
+由于右端在 $\mathrm{span}\{s^k,H^ky^k\}$ 中，为使等式成立可分别匹配 $s^k$ 与 $H^ky^k$ 的系数。
+令 $a=s^{k\mathsf T}y^k>0$，$b=y^{k\mathsf T}H^ky^k>0$，则上式为
+\[
+H^k y^k+\alpha a\, s^k+\beta b\, H^k y^k=s^k.
+\]
+比较系数得
+\[
+1+\beta b=0\ \Rightarrow\ \beta=-\frac{1}{b},\qquad
+\alpha a=1\ \Rightarrow\ \alpha=\frac{1}{a}.
+\]
+代回即可得到
+\[
+H^{k+1}=H^k-\frac{H^ky^k(H^ky^k)^{\mathsf T}}{(y^k)^{\mathsf T}H^ky^k}
+\ +\ \frac{s^k(s^k)^{\mathsf T}}{(y^k)^{\mathsf T}s^k}.
+\]
+\end{solution}
+
+\begin{problem}[二次罚函数法（不等式约束）]
+用二次罚函数法求解问题
+\[
+\min_{x\in\mathbb{R}^2}\ (x_1-3)^2+(x_2-2)^2,\qquad \text{s.t. } 4-x_1-x_2\ge 0.
+\]
+\end{problem}
+\begin{solution}
+将不等式写为 $g(x)=x_1+x_2-4\le 0$。常用二次罚函数（惩罚违反部分）为
+\[
+\Phi_\sigma(x)=(x_1-3)^2+(x_2-2)^2+\frac{\sigma}{2}\,[g(x)]_+^2,
+\qquad [t]_+=\max\{t,0\}.
+\]
+由于无约束最优点 $(3,2)$ 不可行（$g(3,2)=1$），对任意 $\sigma>0$，$\Phi_\sigma$ 的最小点落在 $g(x)>0$ 的区域内，从而 $[g(x)]_+=g(x)$，
+子问题变为无约束严格凸二次问题
+\[
+\min_x\ (x_1-3)^2+(x_2-2)^2+\frac{\sigma}{2}(x_1+x_2-4)^2.
+\]
+一阶条件为
+\[
+2(x_1-3)+\sigma(x_1+x_2-4)=0,\qquad
+2(x_2-2)+\sigma(x_1+x_2-4)=0.
+\]
+两式相减得 $x_1=x_2+1$；代回得
+\[
+(2+2\sigma)x_2=4+3\sigma\ \Rightarrow\ 
+x_2(\sigma)=\frac{4+3\sigma}{2(1+\sigma)},\qquad
+x_1(\sigma)=x_2(\sigma)+1=\frac{6+5\sigma}{2(1+\sigma)}.
+\]
+并且
+\[
+g(x(\sigma))=x_1(\sigma)+x_2(\sigma)-4=\frac{1}{1+\sigma}\downarrow 0.
+\]
+因此当 $\sigma\to\infty$ 时，$x(\sigma)\to(\tfrac52,\tfrac32)$，即原问题在边界 $x_1+x_2=4$ 上到点 $(3,2)$ 的欧氏投影。
+\end{solution}
+
+\begin{problem}[对数障碍（内点法）]
+用对数罚函数（对数障碍）内点法求解
+\[
+\min_{x_1,x_2}\ \frac12(x_1+1)^2+x_2,\qquad \text{s.t. } x_1\ge 1,\ \ x_2\ge 0.
+\]
+\end{problem}
+\begin{solution}
+对数障碍形式（参数 $\mu>0$）为
+\[
+\min_{x_1>1,x_2>0}\ \phi_\mu(x_1,x_2)=\frac12(x_1+1)^2+x_2-\mu\ln(x_1-1)-\mu\ln x_2.
+\]
+一阶条件：
+\[
+(x_1+1)-\frac{\mu}{x_1-1}=0,\qquad 1-\frac{\mu}{x_2}=0.
+\]
+解得中心路径
+\[
+x_2(\mu)=\mu,\qquad (x_1(\mu)+1)(x_1(\mu)-1)=\mu\ \Rightarrow\ x_1(\mu)=\sqrt{1+\mu}.
+\]
+当 $\mu\downarrow 0$，得到原问题最优解
+\[
+x^\star=(1,0),\qquad f^\star=\frac12(2)^2+0=2.
+\]
+\end{solution}
+
+\begin{problem}[二次罚函数（等式约束）]
+考虑等式约束优化问题
+\[
+\min\ -x_1x_2x_3,\qquad \text{s.t. } x_1+2x_2+3x_3=60.
+\]
+使用二次罚函数法求解该问题：当固定罚因子 $\sigma>0$ 时，写出二次罚函数子问题的一个最优解 $x_{\sigma}$；
+当 $\sigma\to\infty$ 时，写出原问题的解并求出约束的拉格朗日乘子。
+\end{problem}
+\begin{solution}
+令 $h(x)=x_1+2x_2+3x_3-60$。二次罚函数子问题为
+\[
+\min_x\ \Psi_\sigma(x)=-x_1x_2x_3+\frac{\sigma}{2}\,h(x)^2.
+\]
+其一阶条件为
+\[
+\nabla(-x_1x_2x_3)+\sigma h(x)\,(1,2,3)^{\mathsf T}=0,
+\]
+即
+\[
+x_2x_3=\sigma h,\qquad x_1x_3=2\sigma h,\qquad x_1x_2=3\sigma h.
+\]
+由前两式得 $x_1=2x_2$；由第一、三式得 $x_1=3x_3$，从而 $x_1:x_2:x_3=6:3:2$。
+设 $x=\alpha(6,3,2)$，则 $h(x)=18\alpha-60$，且 $x_2x_3=6\alpha^2$。
+代入 $x_2x_3=\sigma h$ 得
+\[
+6\alpha^2=\sigma(18\alpha-60)\ \Longleftrightarrow\ 6\alpha^2-18\sigma\alpha+60\sigma=0.
+\]
+取使得 $\alpha\to 10/3$ 的正根：
+\[
+\alpha(\sigma)=\frac{18\sigma+\sqrt{324\sigma^2-1440\sigma}}{12},
+\qquad
+x_\sigma=\alpha(\sigma)(6,3,2).
+\]
+当 $\sigma\to\infty$，$\alpha(\sigma)\to 10/3$，从而
+\[
+x^\star=\Big(20,10,\frac{20}{3}\Big).
+\]
+对原问题写拉格朗日函数 $\mathcal{L}(x,\lambda)=-x_1x_2x_3+\lambda(x_1+2x_2+3x_3-60)$，
+由一阶条件得 $\lambda^\star=x_2^\star x_3^\star=10\cdot \frac{20}{3}=\frac{200}{3}$。
+\end{solution}
+
+\begin{problem}[构造反例：二次罚函数无界]
+构造一个等式约束优化问题，使得它存在一个局部极小值，但对任意 $\sigma>0$，其二次罚函数是无界的。
+\end{problem}
+\begin{solution}
+取问题
+\[
+\min_{(x,y)\in\mathbb{R}^2}\ x^2-y^4,\qquad \text{s.t. } y=0.
+\]
+在可行集 $\{(x,0):x\in\mathbb{R}\}$ 上，目标退化为 $x^2$，因此 $(0,0)$ 是严格局部极小点。
+
+对应二次罚函数为
+\[
+\Phi_\sigma(x,y)=x^2-y^4+\frac{\sigma}{2}y^2.
+\]
+令 $|y|\to\infty$ 时，$\Phi_\sigma(x,y)\sim -y^4\to -\infty$（与 $\sigma$ 无关），因此对任意 $\sigma>0$，$\Phi_\sigma$ 无界。
+\end{solution}
+
+\end{document}

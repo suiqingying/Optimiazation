@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+
+\newcommand{\HomeworkHeader}{作业5}
+\input{../_shared/preamble.tex}
+
+\begin{document}
+\makeCustomTitle{5}
+
+\begin{problem}[二次函数最优解存在性]
+考虑优化问题
+\[
+\min_{x\in\mathbb{R}^n}\ x^{\mathsf T}Ax+2b^{\mathsf T}x,
+\]
+其中 $A\in\mathbb{S}^n$，$b\in\mathbb{R}^n$。为了保证该问题最优解存在，$A,b$ 需要满足什么性质？
+\end{problem}
+\begin{solution}
+记 $f(x)=x^{\mathsf T}Ax+2b^{\mathsf T}x$。
+\begin{itemize}
+    \item 若 $A$ 存在方向 $v$ 使 $v^{\mathsf T}Av<0$，则 $f(tv)=t^2 v^{\mathsf T}Av+2t b^{\mathsf T}v\to -\infty$（$|t|\to\infty$），问题无下界。
+    因此必须有 $A\succeq 0$。
+    \item 设 $A\succeq 0$。若存在 $v\in\ker(A)$ 且 $b^{\mathsf T}v\ne 0$，则
+    \[
+    f(x+tv)=f(x)+2t b^{\mathsf T}v
+    \]
+    可令 $t\to -\infty$ 使 $f\to -\infty$，故还需 $b\perp\ker(A)$，即 $b\in\mathrm{Range}(A)$。
+\end{itemize}
+当且仅当 $A\succeq 0$ 且 $b\in\mathrm{Range}(A)$ 时，问题有有限最优值并且存在最优解（满足一阶条件 $Ax+b=0$）。
+特别地，若 $A\succ 0$ 则最优解唯一且 $x^\star=-A^{-1}b$。
+\end{solution}
+
+\begin{problem}[一阶稳定点与分类]
+考虑函数
+\[
+f(x_1,x_2)=2x_1^2+x_2^2-2x_1x_2+2x_1^3+x_1^4.
+\]
+求出其所有一阶稳定点，并判断它们是否为局部最优点（极小或极大）、鞍点或全局最优点。
+\end{problem}
+\begin{solution}
+先配方化简：
+\[
+x_2^2-2x_1x_2=(x_2-x_1)^2-x_1^2,
+\]
+故
+\[
+f(x_1,x_2)=(x_2-x_1)^2+x_1^4+2x_1^3+x_1^2
+=(x_2-x_1)^2+\big(x_1(x_1+1)\big)^2\ge 0.
+\]
+因此全局最小值为 $0$。
+
+求梯度：
+\[
+\frac{\partial f}{\partial x_2}=2(x_2-x_1),\qquad
+\frac{\partial f}{\partial x_1}=4x_1-2x_2+6x_1^2+4x_1^3.
+\]
+由 $\partial f/\partial x_2=0$ 得 $x_2=x_1$，代入得
+\[
+0=2x_1+6x_1^2+4x_1^3=2x_1(1+x_1)(1+2x_1),
+\]
+故一阶稳定点为
+\[
+(0,0),\quad (-1,-1),\quad \Big(-\frac12,-\frac12\Big).
+\]
+
+Hessian 为
+\[
+\nabla^2 f=
+\begin{pmatrix}
+4+12x_1+12x_1^2 & -2\\
+-2 & 2
+\end{pmatrix}.
+\]
+在 $(0,0)$ 与 $(-1,-1)$ 处该矩阵正定，因此二者为严格局部极小点；并且由 $f\ge 0$ 且
+$f(0,0)=f(-1,-1)=0$，二者也是全局极小点。
+在 $(-\tfrac12,-\tfrac12)$ 处 $\det(\nabla^2 f)=2(4-6+3)-4=-2<0$，Hessian 不定，因此为鞍点。
+\end{solution}
+
+\begin{problem}[对偶问题]
+计算下列优化问题的对偶问题：
+\[
+\text{(a)}\ \min_{x\in\mathbb{R}^n}\ \|x\|_1,\ \ \text{s.t. } Ax=b;\qquad
+\text{(b)}\ \min_{x\in\mathbb{R}^n}\ \|Ax-b\|_1;\qquad
+\text{(c)}\ \min_{x\in\mathbb{R}^n}\ \|Ax-b\|_\infty.
+\]
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+    \item 引入对偶变量 $y\in\mathbb{R}^m$，拉格朗日函数
+    \[
+    \mathcal{L}(x,y)=\|x\|_1+y^{\mathsf T}(Ax-b).
+    \]
+    利用共轭函数 $\|x\|_1^\ast=I_{\{\|z\|_\infty\le 1\}}(z)$，得
+    \[
+    \inf_x\big(\|x\|_1+(A^{\mathsf T}y)^{\mathsf T}x\big)=
+    \begin{cases}
+    0,& \|A^{\mathsf T}y\|_\infty\le 1,\\
+    -\infty,& \text{otherwise}.
+    \end{cases}
+    \]
+    因而对偶为
+    \[
+    \max_{y}\ b^{\mathsf T}y\quad \text{s.t. } \|A^{\mathsf T}y\|_\infty\le 1.
+    \]
+
+    \item 令 $r=Ax-b$，原问题等价于 $\min_{x,r}\ \|r\|_1\ \text{s.t. } r=Ax-b$。
+    取对偶变量 $y$，拉格朗日函数
+    \[
+    \mathcal{L}(x,r,y)=\|r\|_1+y^{\mathsf T}(Ax-b-r).
+    \]
+    则 $\inf_r(\|r\|_1-y^{\mathsf T}r)=0$ 当且仅当 $\|y\|_\infty\le 1$；并且 $\inf_x (y^{\mathsf T}Ax)$ 有界当且仅当 $A^{\mathsf T}y=0$。
+    因而对偶为
+    \[
+    \max_{y}\ -b^{\mathsf T}y\quad \text{s.t. } A^{\mathsf T}y=0,\ \ \|y\|_\infty\le 1.
+    \]
+
+    \item 利用对偶范数表示 $\|v\|_\infty=\max_{\|y\|_1\le 1} y^{\mathsf T}v$，有
+    \[
+    \min_x\|Ax-b\|_\infty
+    =\min_x\max_{\|y\|_1\le 1} y^{\mathsf T}(Ax-b).
+    \]
+    交换次序（凸-凹）得到对偶：
+    \[
+    \max_{y}\ -b^{\mathsf T}y\quad \text{s.t. } A^{\mathsf T}y=0,\ \ \|y\|_1\le 1.
+    \]
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[二阶条件的非充要性示例]
+试举例说明：对于无约束光滑优化问题，二阶必要条件不是充分的；二阶充分条件也不是必要的。
+\end{problem}
+\begin{solution}
+\begin{itemize}
+    \item 二阶必要条件不充分：取 $f(x)=x^3$。在 $x=0$ 处有 $f'(0)=0$ 且 $f''(0)=0\succeq 0$，
+    但 $x<0$ 时 $f(x)<0$，$x>0$ 时 $f(x)>0$，因此 $x=0$ 不是局部极小点。
+    \item 二阶充分条件不必要：取 $f(x)=x^4$。在 $x=0$ 处有 $f'(0)=0$，$f''(0)=0$（非正定），
+    但 $f(x)\ge 0$ 且仅在 $x=0$ 取等号，因此 $x=0$ 是（严格）局部极小点（也是全局极小点）。
+\end{itemize}
+\end{solution}
+
+\end{document}
+

@@ -1,0 +1,174 @@
+\documentclass[11pt]{article}
+
+\newcommand{\HomeworkHeader}{作业6}
+\input{../_shared/preamble.tex}
+
+\begin{document}
+\makeCustomTitle{6}
+
+\begin{problem}[KKT 点与分类]
+考虑优化问题
+\[
+\min_{(x_1,x_2)\in\mathbb{R}^2}\ x_1,
+\quad \text{s.t. }\ 16-(x_1-4)^2-x_2^2\ge 0,\ \ x_1^2+(x_2-2)^2-4=0.
+\]
+求出该问题的 KKT 点，并判断它们是否为局部极小点、鞍点以及全局极小点。
+\end{problem}
+\begin{solution}
+将不等式改写为标准形式 $g(x)\le 0$：令
+\[
+g(x)=(x_1-4)^2+x_2^2-16\le 0,\qquad h(x)=x_1^2+(x_2-2)^2-4=0,
+\]
+目标 $f(x)=x_1$。梯度为
+\[
+\nabla f=(1,0),\quad \nabla g=(2(x_1-4),2x_2),\quad \nabla h=(2x_1,2(x_2-2)).
+\]
+
+先求可行集上的关键点。由两圆交点：
+\[
+(x_1-4)^2+x_2^2=16,\qquad x_1^2+(x_2-2)^2=4
+\]
+相减得 $x_2=2x_1$，代入得 $x_1(5x_1-8)=0$，故交点为
+\[
+(0,0),\qquad \Big(\frac{8}{5},\frac{16}{5}\Big).
+\]
+此外，在不等式不活跃（$g(x)<0$）时，KKT 需满足 $\nabla f+\mu\nabla h=0$，由
+$0+2\mu(x_2-2)=0$ 得 $x_2=2$，再由 $h(x)=0$ 得 $x_1=\pm 2$，其中只有 $(2,2)$ 满足 $g(x)\le 0$。
+
+因此 KKT 点候选为
+\[
+(0,0),\quad \Big(\frac{8}{5},\frac{16}{5}\Big),\quad (2,2).
+\]
+求其乘子：
+\begin{itemize}
+    \item 在 $(0,0)$，$g=0$（活跃）且 $\nabla h=(0,-4)$、$\nabla g=(-8,0)$，
+    由 $\nabla f+\mu\nabla h+\lambda\nabla g=0$ 得 $\lambda=\tfrac18,\ \mu=0$。
+    \item 在 $(\tfrac85,\tfrac{16}{5})$，$g=0$（活跃），解
+    \[
+    (1,0)+\mu\Big(\tfrac{16}{5},\tfrac{12}{5}\Big)+\lambda\Big(-\tfrac{24}{5},\tfrac{32}{5}\Big)=(0,0)
+    \]
+    得 $\lambda=\tfrac{3}{40},\ \mu=-\tfrac15$（且 $\lambda\ge 0$）。
+    \item 在 $(2,2)$，$g<0$（不活跃）故 $\lambda=0$，由 $\nabla f+\mu\nabla h=0$ 得 $\mu=-\tfrac14$。
+\end{itemize}
+
+分类：可行集是圆 $h(x)=0$ 上且位于 $g(x)\le 0$ 内的一段弧。
+目标为 $x_1$，因此全局最小值取该可行弧上 $x_1$ 的最小值。
+在三个 KKT 点中，$x_1$ 分别为 $0,\tfrac85,2$，故
+\[
+(0,0)\ \text{为全局极小点（亦为局部极小点）}.
+\]
+点 $(\tfrac85,\tfrac{16}{5})$ 是可行弧的端点之一，沿可行方向 $x_1$ 只能增大，因此它是局部极小点但不是全局极小点。
+点 $(2,2)$ 是可行弧内部且在可行弧上达到 $x_1$ 的最大值，因此为局部极大点（不属于局部极小点；亦可视为非极小的 KKT 点/鞍性点）。
+\end{solution}
+
+\begin{problem}[对称矩阵特征值最小化]
+考虑对称矩阵的特征值问题
+\[
+\min_{x\in\mathbb{R}^n}\ x^{\mathsf T}Ax,\quad \text{s.t. } \|x\|_2=1,
+\]
+其中 $A\in\mathbb{S}^n$。试分析其所有的局部极小点、鞍点以及全局极小点。
+\end{problem}
+\begin{solution}
+拉格朗日函数为 $\mathcal{L}(x,\lambda)=x^{\mathsf T}Ax+\lambda(x^{\mathsf T}x-1)$。
+一阶条件给出
+\[
+\nabla_x\mathcal{L}=2Ax+2\lambda x=0\iff Ax=-\lambda x,
+\]
+因此所有 KKT 点恰为 $A$ 的单位特征向量（对应特征值 $\theta=-\lambda$）。
+
+对任意单位向量 $x$，Rayleigh 商满足
+\[
+\lambda_{\min}(A)\le x^{\mathsf T}Ax\le \lambda_{\max}(A).
+\]
+因此全局极小点集合为与 $\lambda_{\min}(A)$ 对应的单位特征向量集合；全局极大点对应 $\lambda_{\max}(A)$。
+若 $\theta$ 为介于最小与最大之间的特征值，则对应特征向量既不是全局最小也不是全局最大，并且沿其它特征方向可同时增大/减小目标，
+因此为鞍点。
+\end{solution}
+
+\begin{problem}[等式约束最小二乘：对偶与显式解]
+考虑等式约束最小二乘问题
+\[
+\min_{x\in\mathbb{R}^n}\ \|Ax-b\|_2^2,\quad \text{s.t. } Gx=h,
+\]
+其中 $A\in\mathbb{R}^{m\times n}$ 且 $\mathrm{rank}(A)=n$，$G\in\mathbb{R}^{p\times n}$ 且 $\mathrm{rank}(G)=p$。
+\begin{enumerate}[label=(\alph*)]
+    \item 写出该问题的对偶问题；
+    \item 给出原始问题和对偶问题的最优解的显式表达式。
+\end{enumerate}
+\end{problem}
+\begin{solution}
+记 $Q=A^{\mathsf T}A\succ 0$，$q=A^{\mathsf T}b$，并引入对偶变量 $\lambda\in\mathbb{R}^p$。
+拉格朗日函数
+\[
+\mathcal{L}(x,\lambda)=\|Ax-b\|_2^2+\lambda^{\mathsf T}(Gx-h)
+=x^{\mathsf T}Qx-2q^{\mathsf T}x+b^{\mathsf T}b+\lambda^{\mathsf T}Gx-\lambda^{\mathsf T}h.
+\]
+
+\begin{enumerate}[label=(\alph*)]
+    \item 对 $x$ 完全平方：
+    \[
+    \inf_x \mathcal{L}(x,\lambda)=b^{\mathsf T}b-\lambda^{\mathsf T}h-\Big(q-\frac12G^{\mathsf T}\lambda\Big)^{\mathsf T}Q^{-1}\Big(q-\frac12G^{\mathsf T}\lambda\Big).
+    \]
+    因此对偶问题为（去掉常数 $b^{\mathsf T}b$ 不影响最优解）
+    \[
+    \max_{\lambda\in\mathbb{R}^p}\ -\lambda^{\mathsf T}h-\Big(q-\frac12G^{\mathsf T}\lambda\Big)^{\mathsf T}Q^{-1}\Big(q-\frac12G^{\mathsf T}\lambda\Big).
+    \]
+    等价地，展开得
+    \[
+    \max_{\lambda}\ \lambda^{\mathsf T}\big(GQ^{-1}q-h\big)-\frac14\,\lambda^{\mathsf T}\big(GQ^{-1}G^{\mathsf T}\big)\lambda.
+    \]
+
+    \item 原始-对偶最优性（KKT）给出
+    \[
+    2Qx^\star-2q+G^{\mathsf T}\lambda^\star=0,\qquad Gx^\star=h.
+    \]
+    由第一式得
+    \[
+    x^\star=Q^{-1}\Big(q-\frac12G^{\mathsf T}\lambda^\star\Big).
+    \]
+    代入约束得线性方程
+    \[
+    \frac12\,\big(GQ^{-1}G^{\mathsf T}\big)\lambda^\star=GQ^{-1}q-h.
+    \]
+    由于 $Q\succ 0$ 且 $G$ 满行秩，矩阵 $M\coloneqq GQ^{-1}G^{\mathsf T}\succ 0$ 可逆，故
+    \[
+    \lambda^\star=2M^{-1}\big(GQ^{-1}q-h\big),\qquad
+    x^\star=Q^{-1}\Big(q-\frac12G^{\mathsf T}\lambda^\star\Big).
+    \]
+\end{enumerate}
+\end{solution}
+
+\begin{problem}[凸性、Slater 与对偶间隙]
+考虑优化问题（变量 $x\in\mathbb{R}$，$y>0$）
+\[
+\min\ e^{-x},\qquad \text{s.t. }\ \frac{x^2}{y}\le 0.
+\]
+\begin{enumerate}[label=(\alph*)]
+    \item 证明这是一个凸优化问题，求出最小值并判断 Slater 条件是否成立；
+    \item 写出该问题的对偶问题，并求出对偶问题的最优解以及对偶间隙。
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+    \item $e^{-x}$ 是凸函数；$\frac{x^2}{y}$ 在 $y>0$ 上是 ``quadratic-over-linear''，为凸函数，
+    因此约束 $\frac{x^2}{y}\le 0$ 给出凸可行集，问题为凸优化。
+    由于 $y>0$，约束等价于 $x^2\le 0$，即 $x=0$。于是可行集为 $\{(0,y):y>0\}$，
+    目标恒为 $e^{0}=1$，故最小值为 $1$。
+    由于 $\frac{x^2}{y}\ge 0$ 对任意 $y>0$ 恒成立，严格可行 $\frac{x^2}{y}<0$ 不可能，
+    Slater 条件不成立。
+
+    \item 取拉格朗日乘子 $\lambda\ge 0$，拉格朗日函数
+    \[
+    \mathcal{L}(x,y,\lambda)=e^{-x}+\lambda\frac{x^2}{y},\qquad (y>0).
+    \]
+    对任意固定 $x$ 与 $\lambda$，有 $\inf_{y>0} \lambda x^2/y=0$（令 $y\to\infty$），因此对偶函数为
+    \[
+    g(\lambda)=\inf_{x\in\mathbb{R}}\ e^{-x}=0.
+    \]
+    对偶问题为 $\max_{\lambda\ge 0} g(\lambda)=0$，其最优值为 $d^\star=0$（任意 $\lambda\ge 0$ 均最优）。
+    原问题最优值 $p^\star=1$，故对偶间隙为 $p^\star-d^\star=1$。
+\end{enumerate}
+\end{solution}
+
+\end{document}
+

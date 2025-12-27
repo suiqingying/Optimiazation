@@ -1,0 +1,95 @@
+\documentclass[11pt]{article}
+
+\newcommand{\HomeworkHeader}{作业3}
+\input{../_shared/preamble.tex}
+
+\begin{document}
+\makeCustomTitle{3}
+
+\begin{problem}[矩阵求导]
+已知 $X \in \mathbb{R}^{n \times n}$ 是 $n$ 阶实矩阵，$a,b\in \mathbb{R}^n$ 是 $n$ 维列向量。求下列（偏）导数：
+\[
+\frac{\partial(a^{\mathsf T}Xb)}{\partial X},\qquad
+\frac{\partial(a^{\mathsf T}X^{\mathsf T}b)}{\partial X}.
+\]
+\end{problem}
+\begin{solution}
+令 $f(X)=a^{\mathsf T}Xb$。利用迹与微分：
+\[
+f(X)=\mathrm{tr}(a^{\mathsf T}Xb)=\mathrm{tr}(ba^{\mathsf T}X),
+\qquad
+\mathrm{d}f=\mathrm{tr}(ba^{\mathsf T}\,\mathrm{d}X).
+\]
+而按矩阵求导约定，$\mathrm{d}f=\mathrm{tr}\!\big((\nabla_X f)^{\mathsf T}\mathrm{d}X\big)$，故
+\[
+\nabla_X(a^{\mathsf T}Xb)=ab^{\mathsf T}.
+\]
+
+再令 $g(X)=a^{\mathsf T}X^{\mathsf T}b=b^{\mathsf T}Xa$，同理
+\[
+g(X)=\mathrm{tr}(b^{\mathsf T}Xa)=\mathrm{tr}(ab^{\mathsf T}X),
+\qquad
+\mathrm{d}g=\mathrm{tr}(ab^{\mathsf T}\,\mathrm{d}X)
+=\mathrm{tr}\!\big((ba^{\mathsf T})^{\mathsf T}\mathrm{d}X\big),
+\]
+因此
+\[
+\nabla_X(a^{\mathsf T}X^{\mathsf T}b)=ba^{\mathsf T}.
+\]
+\end{solution}
+
+\begin{problem}[对偶锥的性质]
+设 $K$ 是一锥，$K^\ast$ 是其对偶锥。证明：$K^\ast$ 是锥（并说明该结论对 $K$ 不必是锥也成立）。
+\end{problem}
+\begin{solution}
+任取 $y_1,y_2\in K^\ast$ 与 $\alpha,\beta\ge 0$，并取任意 $x\in K$。由 $y_1,y_2\in K^\ast$ 的定义知
+$y_1^{\mathsf T}x\ge 0$ 且 $y_2^{\mathsf T}x\ge 0$。于是
+\[
+(\alpha y_1+\beta y_2)^{\mathsf T}x
+=\alpha\, y_1^{\mathsf T}x+\beta\, y_2^{\mathsf T}x
+\ge 0.
+\]
+由于上述不等式对所有 $x\in K$ 成立，故 $\alpha y_1+\beta y_2\in K^\ast$。
+因此 $K^\ast$ 对非负线性组合封闭，是一锥。注意该结论仅依赖 $K^\ast$ 的定义，对 $K$ 是否为锥没有任何要求。
+\end{solution}
+
+\begin{problem}[ln-sum-exp 的凸性（二阶条件）]
+利用凸函数二阶条件证明如下结论：
+\[
+f(x)=\ln\sum_{k=1}^n \exp(x_k)
+\]
+是凸函数（其中 $x\in\mathbb{R}^n$）。
+\end{problem}
+\begin{solution}
+设 $S(x)=\sum_{k=1}^n e^{x_k}$，并定义
+\[
+p_k(x)\coloneqq \frac{e^{x_k}}{S(x)},\qquad k=1,\dots,n,
+\]
+则 $p_k>0$ 且 $\sum_{k=1}^n p_k=1$。
+
+首先有一阶导
+\[
+\frac{\partial f}{\partial x_i}
+=\frac{e^{x_i}}{S(x)}=p_i.
+\]
+再求二阶导（Hessian）：
+\[
+\frac{\partial^2 f}{\partial x_i\partial x_j}
+=\frac{\partial p_i}{\partial x_j}
+=p_i(\delta_{ij}-p_j).
+\]
+因此
+\[
+\nabla^2 f(x)=\mathrm{diag}(p)-pp^{\mathsf T}.
+\]
+对任意 $v\in\mathbb{R}^n$，
+\[
+v^{\mathsf T}\nabla^2 f(x)\,v
+=\sum_{k=1}^n p_k v_k^2-\Big(\sum_{k=1}^n p_k v_k\Big)^2
+=\mathbb{E}_p[v^2]-(\mathbb{E}_p[v])^2
+=\mathrm{Var}_p(v)\ge 0,
+\]
+故 $\nabla^2 f(x)\succeq 0$ 对所有 $x$ 成立。由二阶充分条件可知 $f$ 为凸函数。
+\end{solution}
+
+\end{document}
